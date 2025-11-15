@@ -3,7 +3,6 @@
 using std::cout;
 using std::endl;
 
-void Service::display() const
-{
+void Service::display() const {
     cout << name << " | Price: " << price << " | Duration: " << duration << "min" << endl;
 }

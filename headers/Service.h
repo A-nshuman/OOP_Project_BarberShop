@@ -4,15 +4,14 @@
 #include <string>
 using std::string;
 
-class Service
-{
+class Service {
 public:
     string name;
-    int price;    // cents/rupees
-    int duration; // estimated minutes
+    int price;
+    int duration;
     Service() : name(""), price(0), duration(0) {}
     Service(const string &n, int p, int d) : name(n), price(p), duration(d) {}
     void display() const;
 };
 
-#endif // SERVICE_H
+#endif

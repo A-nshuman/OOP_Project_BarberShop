@@ -9,8 +9,7 @@
 #include "Appointment.h"
 #include "WaitingList.h"
 
-class BarberShop
-{
+class BarberShop {
 private:
     std::vector<Barber> barbers;
     std::vector<Customer> customers;
@@ -19,14 +18,12 @@ private:
     WaitingList waiting;
     int nextAppointmentId;
 
-    // persistence helpers
     void loadSampleData();
 
 public:
     BarberShop();
     void mainMenu();
 
-    // CRUD
     void addSampleData();
     void addBarber();
     void listBarbers() const;
@@ -35,7 +32,6 @@ public:
     void addCustomer();
     void listCustomers() const;
 
-    // Booking
     void bookAppointment();
     void listAppointments() const;
     void rateBarber();
@@ -48,4 +44,4 @@ public:
     void loadFromFiles();
 };
 
-#endif // BARBERSHOP_H
+#endif

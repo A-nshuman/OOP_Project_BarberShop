@@ -3,8 +3,7 @@
 using std::cout;
 using std::endl;
 
-void Barber::updateRating(int newRating)
-{
+void Barber::updateRating(int newRating) {
     if (newRating < 1)
         newRating = 1;
     if (newRating > 5)
@@ -14,8 +13,7 @@ void Barber::updateRating(int newRating)
     rating = total / ratingCount;
 }
 
-void Barber::display() const
-{
+void Barber::display() const {
     cout << "Barber - ";
     Person::display();
     cout << "Rating: " << rating << " (" << ratingCount << " votes)" << ", Busy: " << (isBusy ? "Yes" : "No") << ", Loc: (" << x << "," << y << ")"

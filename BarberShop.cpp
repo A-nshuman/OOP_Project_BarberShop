@@ -1,19 +1,18 @@
 #include <iostream>
 #include <cmath>
+#include <regex>
+#include <sstream>
 #include <limits>
 #include "headers/BarberShop.h"
 using std::cin;
 using std::cout;
 using std::endl;
 
-BarberShop::BarberShop() : nextAppointmentId(1)
-{
+BarberShop::BarberShop() : nextAppointmentId(1) {
     loadSampleData();
 }
 
-void BarberShop::loadSampleData()
-{
-    // Add some default services, barbers and customers for demo
+void BarberShop::loadSampleData() {
     services.push_back(Service("Haircut", 200, 30));
     services.push_back(Service("Shave", 100, 15));
     services.push_back(Service("Hair Color", 500, 60));
@@ -28,23 +27,19 @@ void BarberShop::loadSampleData()
 
 void BarberShop::addSampleData() { loadSampleData(); }
 
-void BarberShop::mainMenu()
-{
+void BarberShop::mainMenu() {
     int choice;
-    while (true)
-    {
+    while (true) {
         cout << "\n=== Barber Shop Interface ===\n";
         cout << "1. Book Appointment\n2. Add to Waiting List\n3. Serve next from Waiting List\n4. Rate a Barber\n5. View Barbers\n6. View Services\n7. Find Closest Barber\n8. View Opening/Closing Hours\n9. Admin Mode\n10. List Appointments\n11. Save & Exit" << endl;
         cout << "Choose: ";
-        if (!(cin >> choice))
-        {
+        if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             continue;
         }
         cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        switch (choice)
-        {
+        switch (choice) {
         case 1:
             bookAppointment();
             break;
@@ -86,8 +81,7 @@ void BarberShop::mainMenu()
     }
 }
 
-void BarberShop::addBarber()
-{
+void BarberShop::addBarber() {
     string name, phone, o, c;
     int x, y;
     cout << "Enter barber name: ";
@@ -105,18 +99,15 @@ void BarberShop::addBarber()
     cout << "Barber added.\n";
 }
 
-void BarberShop::listBarbers() const
-{
+void BarberShop::listBarbers() const {
     cout << "\n--Barbers--\n";
-    for (size_t i = 0; i < barbers.size(); ++i)
-    {
+    for (size_t i = 0; i < barbers.size(); ++i) {
         cout << i + 1 << ". ";
         barbers[i].display();
     }
 }
 
-void BarberShop::addService()
-{
+void BarberShop::addService() {
     string n;
     int p, d;
     cout << "Service name: ";
@@ -130,18 +121,15 @@ void BarberShop::addService()
     cout << "Service added.\n";
 }
 
-void BarberShop::listServices() const
-{
+void BarberShop::listServices() const {
     cout << "\n--Services--\n";
-    for (size_t i = 0; i < services.size(); ++i)
-    {
+    for (size_t i = 0; i < services.size(); ++i) {
         cout << i + 1 << ". ";
         services[i].display();
     }
 }
 
-void BarberShop::addCustomer()
-{
+void BarberShop::addCustomer() {
     string n, p;
     cout << "Customer name: ";
     std::getline(cin, n);
@@ -151,60 +139,77 @@ void BarberShop::addCustomer()
     cout << "Customer added.\n";
 }
 
-void BarberShop::listCustomers() const
-{
+void BarberShop::listCustomers() const {
     cout << "\n--Customers--\n";
-    for (size_t i = 0; i < customers.size(); ++i)
-    {
+    for (size_t i = 0; i < customers.size(); ++i) {
         cout << i + 1 << ". ";
         customers[i].display();
     }
 }
 
-void BarberShop::bookAppointment()
-{
+// File-local helpers for validating date/time input
+static bool isLeapYear(int y) {
+    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+}
+
+static bool validDate(const std::string &date) {
+    std::regex re("^\\d{4}-\\d{2}-\\d{2}$");
+    if (!std::regex_match(date, re))
+        return false;
+    int y = 0, m = 0, d = 0;
+    char sep1 = 0, sep2 = 0;
+    std::istringstream ss(date);
+    if (!(ss >> y >> sep1 >> m >> sep2 >> d))
+        return false;
+    if (sep1 != '-' || sep2 != '-')
+        return false;
+    if (m < 1 || m > 12)
+        return false;
+    int mdays[] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int maxd = mdays[m];
+    if (m == 2 && isLeapYear(y))
+        maxd = 29;
+    if (d < 1 || d > maxd)
+        return false;
+    return true;
+}
+
+static bool validTime(const std::string &t) {
+    std::regex re("^([01]\\d|2[0-3]):[0-5]\\d$");
+    return std::regex_match(t, re);
+}
+
+void BarberShop::bookAppointment() {
     if (customers.empty())
         addCustomer();
-    cout << "Choose customer (or 0 to add new):\n";
-    listCustomers();
-    int cidx;
-    cin >> cidx;
-    cin.ignore();
-    Customer cust;
-    if (cidx == 0)
-    {
-        addCustomer();
-        cust = customers.back();
-    }
-    else if (cidx > 0 && cidx <= (int)customers.size())
-        cust = customers[cidx - 1];
-    else
-    {
-        cout << "Invalid customer\n";
-        return;
-    }
+    string cname, cphone;
+    cout << "Enter your name: ";
+    getline(cin, cname);
+    cout << "Enter your phone number: ";
+    getline(cin, cphone);
 
-    cout << "Choose service:\n";
+    customers.emplace_back(cname, cphone);
+    Customer cust = customers.back();
+
     listServices();
+    cout << "Choose service: ";
     int sidx;
     cin >> sidx;
     cin.ignore();
-    if (sidx <= 0 || sidx >= (int)services.size() + 1)
-    {
+    if (sidx <= 0 || sidx >= (int)services.size() + 1) {
         cout << "Invalid service\n";
         return;
     }
     Service srv = services[sidx - 1];
 
-    cout << "Choose barber (or 0 for auto-closest):\n";
     listBarbers();
+    cout << "Choose barber (or 0 for auto-closest): ";
     int bidx;
     cin >> bidx;
     cin.ignore();
     Barber selBarber;
     if (bidx == 0)
     {
-        // find closest to origin 0,0 as example
         int ux, uy;
         cout << "Enter your location x y: ";
         cin >> ux >> uy;
@@ -239,10 +244,20 @@ void BarberShop::bookAppointment()
     }
 
     string date, time;
-    cout << "Enter date (YYYY-MM-DD): ";
-    std::getline(cin, date);
-    cout << "Enter time (HH:MM): ";
-    std::getline(cin, time);
+    while (true) {
+        cout << "Enter date (YYYY-MM-DD): ";
+        std::getline(cin, date);
+        if (validDate(date))
+            break;
+        cout << "Invalid date. Please enter a valid date (YYYY-MM-DD).\n";
+    }
+    while (true) {
+        cout << "Enter time (HH:MM): ";
+        std::getline(cin, time);
+        if (validTime(time))
+            break;
+        cout << "Invalid time. Please enter a valid time (HH:MM, 24-hour).\n";
+    }
 
     Appointment ap(nextAppointmentId++, cust, selBarber, srv, date, time);
     appointments.push_back(ap);
@@ -280,7 +295,7 @@ void BarberShop::addToWaiting()
 {
     if (customers.empty())
         addCustomer();
-    cout << "Choose customer (or 0 to add new):\n";
+    cout << "Choose customer (or 0 to add new): ";
     listCustomers();
     int cidx;
     cin >> cidx;
@@ -312,7 +327,6 @@ void BarberShop::serveNextWaiting()
     Customer c = waiting.pop();
     cout << "Serving: ";
     c.display();
-    // simplistic: set first free barber to busy
     for (auto &b : barbers)
     {
         if (!b.getBusy())
@@ -415,7 +429,7 @@ void BarberShop::saveToFiles() const
     fapp.close();
 }
 
-void BarberShop::loadFromFiles()
-{
-    // For brevity not implemented fully. Project demonstrates where to add loading.
-}
+
+// void BarberShop::loadFromFiles()
+// {
+// }

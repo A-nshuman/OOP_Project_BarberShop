@@ -4,8 +4,7 @@
 #include <queue>
 #include "Customer.h"
 
-class WaitingList
-{
+class WaitingList {
 private:
     std::queue<Customer> q;
 
@@ -21,4 +20,4 @@ public:
     void display() const;
 };
 
-#endif // WAITINGLIST_H
+#endif
